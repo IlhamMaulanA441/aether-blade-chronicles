@@ -1146,7 +1146,7 @@
       // 1. AUDIO ENGINE (Procedural Web Audio API Synthesizer)
       // =========================================================================
       // ---- TOON / CEL-SHADING: semua MeshStandardMaterial jadi MeshToon + outline karakter ----
-      const ToonGrad = new THREE.DataTexture(new Uint8Array([85, 150, 210, 255]), 4, 1, THREE.LuminanceFormat);
+      const ToonGrad = new THREE.DataTexture(new Uint8Array([75, 135, 190, 235]), 4, 1, THREE.LuminanceFormat);
       ToonGrad.minFilter = ToonGrad.magFilter = THREE.NearestFilter;
       ToonGrad.needsUpdate = true;
       THREE.MeshStandardMaterial = function (p) {
@@ -2058,7 +2058,8 @@
       // =========================================================================
       const canvas = document.getElementById('game-canvas');
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      window.__coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.__coarse ? 1.25 : 1.75));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
 
@@ -2164,14 +2165,14 @@
         { archetype: 'golem', name: 'Frost Golem', tier: 'elite', islandIdx: 2, x: 52, z: -50, hp: 310, atk: 34, scale: 1.38, xp: 130, launchable: false },
         { archetype: 'golem', name: 'Glacier Sentinel', tier: 'elite', islandIdx: 2, x: 68, z: -64, hp: 310, atk: 34, scale: 1.38, xp: 130, launchable: false },
         { archetype: 'abyss_boss', name: 'BOSS: Abyssal Sovereign', tier: 'boss', islandIdx: 2, x: 60, z: -58, hp: 780, atk: 48, scale: 1.85, xp: 350, launchable: false },
-        { archetype: 'oni', name: 'Magma Oni', tier: 'elite', islandIdx: 4, x: 66, z: 48, hp: 300, atk: 32, scale: 1.3, xp: 130, launchable: true },
-        { archetype: 'oni', name: 'Cinder Brute', tier: 'elite', islandIdx: 4, x: 54, z: 60, hp: 300, atk: 32, scale: 1.3, xp: 130, launchable: true },
-        { archetype: 'wolf', name: 'Cinder Hound', tier: 'normal', islandIdx: 4, x: 74, z: 58, hp: 170, atk: 24, scale: 1.1, xp: 70, launchable: true },
-        { archetype: 'wolf', name: 'Ash Stalker', tier: 'normal', islandIdx: 4, x: 52, z: 44, hp: 170, atk: 24, scale: 1.1, xp: 70, launchable: true },
-        { archetype: 'slime', name: 'Prism Slime', tier: 'normal', islandIdx: 5, x: -52, z: 58, hp: 95, atk: 12, scale: 1.1, xp: 35, launchable: true },
-        { archetype: 'slime', name: 'Glow Slime', tier: 'normal', islandIdx: 5, x: -68, z: 70, hp: 95, atk: 12, scale: 1.1, xp: 35, launchable: true },
-        { archetype: 'goblin', name: 'Glowcap Goblin', tier: 'normal', islandIdx: 5, x: -62, z: 54, hp: 130, atk: 18, scale: 1.05, xp: 50, launchable: true },
-        { archetype: 'goblin', name: 'Moon Raider', tier: 'normal', islandIdx: 5, x: -70, z: 62, hp: 130, atk: 18, scale: 1.05, xp: 50, launchable: true }
+        { archetype: 'oni', name: 'Magma Oni', tier: 'elite', islandIdx: 4, x: 106, z: 76, hp: 300, atk: 32, scale: 1.3, xp: 130, launchable: true },
+        { archetype: 'oni', name: 'Cinder Brute', tier: 'elite', islandIdx: 4, x: 85, z: 97, hp: 300, atk: 32, scale: 1.3, xp: 130, launchable: true },
+        { archetype: 'wolf', name: 'Cinder Hound', tier: 'normal', islandIdx: 4, x: 119, z: 93, hp: 170, atk: 24, scale: 1.1, xp: 70, launchable: true },
+        { archetype: 'wolf', name: 'Ash Stalker', tier: 'normal', islandIdx: 4, x: 82, z: 69, hp: 170, atk: 24, scale: 1.1, xp: 70, launchable: true },
+        { archetype: 'slime', name: 'Prism Slime', tier: 'normal', islandIdx: 5, x: -82, z: 92, hp: 95, atk: 12, scale: 1.1, xp: 35, launchable: true },
+        { archetype: 'slime', name: 'Glow Slime', tier: 'normal', islandIdx: 5, x: -110, z: 113, hp: 95, atk: 12, scale: 1.1, xp: 35, launchable: true },
+        { archetype: 'goblin', name: 'Glowcap Goblin', tier: 'normal', islandIdx: 5, x: -99, z: 85, hp: 130, atk: 18, scale: 1.05, xp: 50, launchable: true },
+        { archetype: 'goblin', name: 'Moon Raider', tier: 'normal', islandIdx: 5, x: -113, z: 99, hp: 130, atk: 18, scale: 1.05, xp: 50, launchable: true }
       ];
 
       function createNameplateElement(labelText, cssClass) {
@@ -2430,13 +2431,13 @@
         if (enemy.hp <= 0) {
           enemy.hp = 0;
           enemy.vy = 0;
-          enemy.pos.y = GROUND_Y;
+          enemy.pos.y = enemy.baseY || GROUND_Y;
           enemy.aiState = 'soul_orb';
           enemy.stateTimer = 24;
           enemy.mesh.visible = false;
           enemy.teleRing.visible = false;
           enemy.orbGroup.visible = true;
-          enemy.orbGroup.position.set(enemy.pos.x, 1.15, enemy.pos.z);
+          enemy.orbGroup.position.set(enemy.pos.x, enemy.pos.y + 0.9, enemy.pos.z);
           enemy.np.title.textContent = `[E] Jiwa ${enemy.name}`;
 
           if (player.lockedTarget && player.lockedTarget.id === enemy.id) {
@@ -2454,7 +2455,7 @@
         if (launchEnemy && enemy.launchable) {
           enemy.aiState = 'airborne';
           enemy.teleRing.visible = false;
-          enemy.pos.y = Math.max(enemy.pos.y, GROUND_Y + 0.25);
+          enemy.pos.y = Math.max(enemy.pos.y, (enemy.baseY || GROUND_Y) + 0.25);
           enemy.vy = 13.4;
           enemy.stateTimer = 1.6;
           spawnFloatingText(enemy.pos, 'LAUNCH!', '#c084fc', 14);
@@ -3133,7 +3134,7 @@
       };
       bindTouchAction('t-btn-attack', () => performSlashCombo());
       bindTouchAction('t-btn-heavy', () => performHeavyOrAerialAction());
-      bindTouchAction('t-btn-jump', performJump);
+      bindTouchAction('t-btn-jump', () => performJump());
       bindTouchAction('t-btn-dash', performDash);
       bindTouchAction('t-btn-ult', () => performUltimate());
       bindTouchAction('t-btn-lock', toggleLockOn);
@@ -3159,7 +3160,7 @@
       // Desktop HUD Action Buttons
       document.getElementById('slot-attack').addEventListener('click', () => performSlashCombo());
       document.getElementById('slot-heavy').addEventListener('click', () => performHeavyOrAerialAction());
-      document.getElementById('slot-jump').addEventListener('click', performJump);
+      document.getElementById('slot-jump').addEventListener('click', () => performJump());
       document.getElementById('slot-dash').addEventListener('click', performDash);
       document.getElementById('slot-ult').addEventListener('click', () => performUltimate());
       document.getElementById('slot-lock').addEventListener('click', toggleLockOn);
@@ -3537,6 +3538,7 @@
           player.moving = isMoving;
           player.sprinting = Boolean(player.runMode && isMoving && player.grounded && player.dashTimer <= 0);
           let speed = (player.grounded ? 8.6 : 6.8) * (player.sprinting ? 1.6 : 1) * (1 + 0.06 * ((player.tree && player.tree.mo) || 0));
+          if (player.flying) speed = 15 * (1 + 0.06 * ((player.tree && player.tree.mo) || 0));
           let moveAngle = player.facing;
 
           if (player.dashTimer > 0) {
@@ -3558,8 +3560,10 @@
           if (isMoving || player.dashTimer > 0 || player.lungeTimer > 0) {
             const nx = player.pos.x + Math.sin(moveAngle) * speed * dt;
             const nz = player.pos.z + Math.cos(moveAngle) * speed * dt;
-            if (world.isWalkableLand(nx, nz)) {
-              const resolved = world.resolveObstacleCollision(nx, nz, 0.52);
+            if (player.flying) {
+              player.pos.x = nx; player.pos.z = nz;
+            } else if (world.isWalkableLand(nx, nz)) {
+              const resolved = player.pos.y > 3 ? { x: nx, z: nz } : world.resolveObstacleCollision(nx, nz, 0.52);
               player.pos.x = resolved.x;
               player.pos.z = resolved.z;
             }
@@ -3567,7 +3571,9 @@
 
           // Vertical Physics (Jump, Double Jump, Gravity, Ground Slam)
           const groundY = world.getGroundHeight(player.pos.x, player.pos.z);
-          if (!player.grounded || player.vy > 0) {
+          if (player.flying) {
+            flyStep(dt, time);
+          } else if (!player.grounded || player.vy > 0) {
             // Suspend gravity briefly while air-dashing
             if (player.dashTimer <= 0) {
               player.vy += GRAVITY * dt;
@@ -3685,7 +3691,7 @@
             if (e.respawnTimer <= 0 && !e.noRespawn) {
               e.hp = e.maxHp;
               e.vy = 0;
-              e.pos.set(e.homeX, GROUND_Y, e.homeZ);
+              e.pos.set(e.homeX, e.baseY || GROUND_Y, e.homeZ);
               e.mesh.position.copy(e.pos);
               e.mesh.rotation.z = 0;
               e.mesh.visible = true;
@@ -3698,7 +3704,7 @@
           if (e.aiState === 'soul_orb') {
             e.stateTimer -= worldDt;
             e.orbGroup.rotation.y = time * 2.5;
-            e.orbGroup.position.y = 1.15 + Math.sin(time * 4) * 0.16;
+            e.orbGroup.position.y = (e.baseY || 0) + 1.15 + Math.sin(time * 4) * 0.16;
             if (e.stateTimer <= 0) {
               e.orbGroup.visible = false;
               e.aiState = 'dead';
@@ -3724,8 +3730,8 @@
             e.vy += GRAVITY * 0.85 * worldDt;
             e.pos.y += e.vy * worldDt;
             e.mesh.rotation.z = 0.25;
-            if (e.pos.y <= GROUND_Y) {
-              e.pos.y = GROUND_Y;
+            if (e.pos.y <= (e.baseY || GROUND_Y)) {
+              e.pos.y = e.baseY || GROUND_Y;
               e.vy = 0;
               e.mesh.rotation.z = 0;
               e.aiState = 'recover';
@@ -3778,7 +3784,7 @@
             } else if (bestDist <= atkRange) {
               e.aiState = 'telegraph';
               e.stateTimer = e.tier === 'boss' ? 0.9 - 0.15 * ((e.phase || 1) - 1) : 0.7;
-              e.teleRing.position.set(e.pos.x, 0.29, e.pos.z);
+              e.teleRing.position.set(e.pos.x, (e.baseY || 0) + 0.29, e.pos.z);
               e.teleRing.visible = true;
             } else {
               const ang = Math.atan2(targetPos.x - e.pos.x, targetPos.z - e.pos.z);
@@ -4584,6 +4590,7 @@
       function rpgTick(dt) {
         updateFx(dt);
         try { worldTick(dt); } catch (err) { if (!window.__wte) { window.__wte = 1; console.error('worldTick', err); } }
+        try { skyTick(dt, performance.now() / 1000); } catch (err) { if (!window.__ste) { window.__ste = 1; console.error('skyTick', err); window.dispatchEvent(new ErrorEvent('error', { message: 'Sky: ' + err.message })); } }
         try { kingdomTick(dt); } catch (err) { if (!window.__kte) { window.__kte = 1; console.error('kingdomTick', err); window.dispatchEvent(new ErrorEvent('error', { message: 'Kingdom: ' + err.message })); } }
         if (player._pend && player._pend.length) {
           for (let i = player._pend.length - 1; i >= 0; i--) {
@@ -4635,6 +4642,8 @@
         else if (a === 'eq') { const it = player.inv[i]; if (it) { const old = player.eq[it.s]; player.eq[it.s] = it; player.inv.splice(i, 1); if (old) player.inv.push(old); recalcStats(); markDirty(); } }
         else if (a === 'un') { const it = player.eq[k]; if (it && player.inv.length < 40) { player.inv.push(it); player.eq[k] = null; recalcStats(); markDirty(); } }
         else if (a === 'scrap') { const it = player.inv[i]; if (it) { player.soulShards += [1, 2, 4, 8][it.r]; player.inv.splice(i, 1); markDirty(); } }
+        else if (a === 'sky') { toggleMenu(); startLift(LIFT_UP); return; }
+        else if (a === 'skyd') { toggleMenu(); startLift(LIFT_DOWN); return; }
         else if (a === 'vb') { villageBuild(Number(t.dataset.p), k); }
         else if (a === 'vu') { villageUpgrade(Number(t.dataset.p)); }
         else if (a === 'tr') { const t2 = TREE.find(x => x[0] === k); if (t2 && player.level - 1 - spent() > 0 && player.tree[k] < t2[3]) { player.tree[k]++; markDirty(); } }
@@ -4698,7 +4707,7 @@
       const dome = new THREE.Mesh(new THREE.SphereGeometry(290, 32, 16), new THREE.ShaderMaterial({
         uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
         vertexShader: 'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: 'varying vec3 v;uniform vec3 top,bot,sun,sunCol;uniform float star;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){float t=smoothstep(-.05,.7,v.y);vec3 c=mix(bot,top,t);float s=max(dot(v,normalize(sun)),0.);c+=sunCol*(pow(s,700.)*3.+pow(s,22.)*.35);float st=step(.9965,h(floor(v*230.)))*star*smoothstep(.1,.5,v.y);c+=vec3(st);gl_FragColor=vec4(c,1.);}'
+        fragmentShader: 'varying vec3 v;uniform vec3 top,bot,sun,sunCol;uniform float star;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){float t=smoothstep(-.05,.7,v.y);vec3 c=mix(bot,top,t);float s=max(dot(v,normalize(sun)),0.);c+=sunCol*(smoothstep(.9965,.9972,s)*1.6+pow(s,24.)*.22);float st=step(.9965,h(floor(v*230.)))*star*smoothstep(.1,.5,v.y);c+=vec3(st);gl_FragColor=vec4(c,1.);}'
       }));
       dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
       const cloudTex = (() => {
@@ -4706,13 +4715,13 @@
         [[40, 38, 26], [64, 30, 30], [90, 38, 24], [64, 42, 34]].forEach(b => { const g = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 64); });
         return new THREE.CanvasTexture(c);
       })();
-      const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.75, depthWrite: false, fog: false });
+      const cloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.5, depthWrite: false, fog: false });
       const clouds = [];
       for (let i = 0; i < 18; i++) { const sp = new THREE.Sprite(cloudMat); const a = Math.random() * 6.28, r = R(110, 250); sp.position.set(Math.cos(a) * r, R(55, 100), Math.sin(a) * r); sp.scale.set(R(45, 90), R(16, 30), 1); sp.renderOrder = -9; scene.add(sp); clouds.push(sp); }
 
       // ---- Post-processing: bloom + color grade (opsional; otomatis mati jika FPS rendah) ----
       let composer = null, useComposer = false, slowFrames = 0, fCount = 0;
-      if (THREE.EffectComposer && THREE.UnrealBloomPass && THREE.ShaderPass && THREE.RenderPass && !/nobloom/.test(location.search)) {
+      if (THREE.EffectComposer && THREE.UnrealBloomPass && THREE.ShaderPass && THREE.RenderPass && !/nobloom/.test(location.search) && (!window.__coarse || /[?&]bloom/.test(location.search))) {
         try {
           composer = new THREE.EffectComposer(renderer);
           composer.addPass(new THREE.RenderPass(scene, camera));
@@ -4734,24 +4743,56 @@
 
       // ---- Palet pulau lama + pulau baru ----
       const pal = {
-        sanctum: [0x4a90d9, 0xa8d8f0, 0.0045, 0xfff1c9, 1.0, 0x1f9ac2, ['#4f9d3f', '#7cc24f', '#b39a62'], 'rgba(52,211,153,.4)'],
-        autumn: [0x5a4e6e, 0x9a8a90, 0.0075, 0xcbd5e1, 0.7, 0x3d5a6c, ['#7a4a22', '#b4691f', '#6b6458'], 'rgba(249,115,22,.4)'],
-        frost: [0x6f93bd, 0xcfe2f1, 0.0075, 0xdbeafe, 0.9, 0x5aa9c9, ['#dbe7f3', '#f1f7fc', '#8fa6bd'], 'rgba(186,230,253,.5)']
+        sanctum: [0x2a1b3d, 0x4a3d5c, 0.0045, 0xb8a0ff, 0.75, 0x16323f, ['#3d4a33', '#566243', '#6b6a52'], 'rgba(167,139,250,.4)'],
+        autumn: [0x3a1414, 0x5a2c2c, 0.0075, 0xff6a4a, 0.6, 0x2b1a24, ['#4a2a1c', '#6e3a22', '#3b3638'], 'rgba(239,68,68,.4)'],
+        frost: [0x182a42, 0x6a8099, 0.0075, 0xa8c8ff, 0.7, 0x1d3a52, ['#9fb3c4', '#c3d1de', '#56677a'], 'rgba(186,230,253,.5)']
       };
       world.islands.forEach(isl => {
         const p = pal[isl.id]; isl.skyColor.setHex(p[0]); isl.fogColor.setHex(p[1]); isl.fogDensity = p[2]; isl.sunColor = p[3]; isl.sunIntensity = p[4]; isl.ocean = p[5]; isl.groundColors = p[6]; isl.mm = p[7];
       });
       const mkIsl = (id, name, subtitle, icon, weather, x, z, radius, p) => ({ id, name, subtitle, weatherIcon: icon, weather, x, z, radius, skyColor: new THREE.Color(p[0]), fogColor: new THREE.Color(p[1]), fogDensity: p[2], sunColor: p[3], sunIntensity: p[4], ocean: p[5], groundColors: p[6], mm: p[7] });
       world.islands.push(
-        mkIsl('harbor', 'Azure Harbor', 'Kota Pelabuhan • Zona Aman', '🌅', 'golden_sun', 0, 68, 22, [0xf08a5d, 0xffd2a1, 0.005, 0xffc27a, 1.0, 0x2bb0c9, ['#6aa84f', '#8fc66a', '#c9b27a'], 'rgba(251,191,36,.45)']),
-        mkIsl('ember', 'Ember Wastes', 'Gurun Vulkanik • Wilayah Elite', '🌋', 'ash', 62, 52, 24, [0x7a2e2a, 0xd98a55, 0.007, 0xffa660, 0.9, 0x2a6f80, ['#7a3b1d', '#a9552a', '#2b2b33'], 'rgba(239,68,68,.4)']),
-        mkIsl('crystal', 'Lumina Crystal Grove', 'Hutan Kristal Berpendar • Malam Abadi', '🌙', 'spores', -60, 62, 22, [0x1a1245, 0x4b3a9a, 0.007, 0xb8a9ff, 0.75, 0x2d3a9c, ['#2e1d5b', '#4c2f93', '#1b2a5e'], 'rgba(167,139,250,.45)'])
+        mkIsl('harbor', 'Drowned Harbor', 'Pelabuhan Tenggelam • Hantu Pelaut', '🌫️', 'storm_rain', 0, 109, 44, [0x1c2a2a, 0x3b5a52, 0.005, 0x7dffb2, 0.55, 0x123b3a, ['#3a4a38', '#4f6247', '#6a6248'], 'rgba(74,222,128,.4)']),
+        mkIsl('ember', 'Ashen Maw', 'Mulut Gunung Abu • Wilayah Elite', '🌋', 'ash', 99, 83, 48, [0x3a0c0a, 0x7a2a1a, 0.007, 0xff7a3a, 0.8, 0x2a1a1a, ['#3a2018', '#5a2a1a', '#1a1a1f'], 'rgba(239,68,68,.4)']),
+        mkIsl('crystal', 'Voidbloom Grove', 'Hutan Kehampaan • Malam Abadi', '🌙', 'spores', -96, 99, 44, [0x0e0a2a, 0x2a1c5a, 0.007, 0x9a7aff, 0.6, 0x1a1f5a, ['#241a44', '#3a2a66', '#141a3a'], 'rgba(167,139,250,.45)'])
       );
-      scene.background.setHex(0x4a90d9); scene.fog.color.setHex(0xa8d8f0); scene.fog.density = 0.0045;
-      world.ocean.material.color.setHex(0x1f9ac2);
-      world.ambient.color.setHex(0xbfe3ff); world.ambient.groundColor.setHex(0x6b5b45); world.ambient.intensity = 0.6;
+      // ---- MEGA MAP (1/2): pulau lama x2, ditata ulang ----
+      const MEGA = { autumn: [-106, -29], frost: [96, -93] };
+      (function () {
+        const keep = new Set([dome, world.ocean, player.mesh, boat.mesh, world.sunLight.target, fxLight, world.weatherPoints, world.grassInstances, ...clouds]);
+        enemies.forEach(e => { keep.add(e.mesh); keep.add(e.teleRing); keep.add(e.orbGroup); });
+        world.trees.forEach(t => keep.add(t.mesh));
+        const olds = world.islands.slice(0, 3).map(i => ({ isl: i, x: i.x, z: i.z, r: i.radius }));
+        olds.forEach(o => {
+          const np = MEGA[o.isl.id], dx = np ? np[0] - o.x : 0, dz = np ? np[1] - o.z : 0;
+          const inR = (x, z) => Math.hypot(x - o.x, z - o.z) <= o.r + 3;
+          scene.children.slice().forEach(m => {
+            if (keep.has(m) || m.isLight || m.isSprite || m.isPoints || m.isInstancedMesh || !(m.isMesh || m.isGroup)) return;
+            if (!inR(m.position.x, m.position.z)) return;
+            if (m.isMesh) {
+              const g = m.geometry.type, p = m.geometry.parameters || {};
+              if ((g === 'CylinderGeometry' && p.height === 1.6 && Math.abs(p.radiusTop - o.r) < 0.01) || (g === 'RingGeometry' && Math.abs(p.innerRadius - (o.r + 1.4)) < 0.01) || (g === 'DodecahedronGeometry' && p.radius >= 2.2 && p.radius <= 3.4) || (g === 'BoxGeometry' && p.width === 3.4 && p.depth === 7.5)) { scene.remove(m); return; }
+            }
+            m.position.x += dx; m.position.z += dz;
+          });
+          world.obstacles = world.obstacles.filter(ob => {
+            if (!inR(ob.x, ob.z)) return true;
+            const d = Math.hypot(ob.x - o.x, ob.z - o.z);
+            if (Math.abs(d - (o.r - 2.2)) < 0.4 && ob.radius >= 1.8 && ob.radius <= 3.0) return false;
+            ob.x += dx; ob.z += dz; return true;
+          });
+          world.trees.forEach(t => { if (inR(t.x, t.z)) { t.x += dx; t.z += dz; t.mesh.position.x += dx; t.mesh.position.z += dz; } });
+          enemies.forEach(e => { if (inR(e.homeX, e.homeZ)) { e.pos.x += dx; e.pos.z += dz; e.homeX += dx; e.homeZ += dz; [e.mesh, e.teleRing, e.orbGroup].forEach(q => { q.position.x += dx; q.position.z += dz; }); } });
+          world.grassData.forEach(gp => { if (inR(gp.x, gp.z)) { gp.x += dx; gp.z += dz; } });
+          o.isl.x += dx; o.isl.z += dz; o.isl.radius = o.r * 2;
+        });
+        world.islands[0].weather = 'spores'; world.islands[0].weatherIcon = '🕯️';
+      })();
+      scene.background.setHex(0x2a1b3d); scene.fog.color.setHex(0x4a3d5c); scene.fog.density = 0.0045;
+      world.ocean.material.color.setHex(0x16323f);
+      world.ambient.color.setHex(0x8f86b8); world.ambient.groundColor.setHex(0x2a2430); world.ambient.intensity = 0.55;
       const sun = world.sunLight;
-      sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006;
+      sun.shadow.mapSize.set(window.__coarse ? 1024 : 2048, window.__coarse ? 1024 : 2048); sun.shadow.bias = -0.0006;
       Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 150 });
       sun.shadow.camera.updateProjectionMatrix(); scene.add(sun.target);
 
@@ -4771,7 +4812,7 @@
           trunk(2.4, 0.38);
           for (let i = 0; i < 4; i++) { const r = 2.1 - i * 0.42, y = 2.2 + i * 1.25; mk(CO(r, 1.7, 8), TMt(0x2f6f5e), 0, y + 0.7, 0, g); mk(CO(r * 0.72, 0.8, 8), TMt(0xf8fafc), 0, y + 1.25, 0, g); }
         } else if (kind === 'dead') {
-          trunk(4.2, 0.42); mk(CY(0.1, 0.18, 2, 5), bark, 0.8, 3.4, 0, g, 0, 0, -0.9); mk(CY(0.08, 0.14, 1.6, 5), bark, -0.7, 3.8, 0.2, g, 0, 0, 0.8); mk(BX(0.08, 1.6, 0.05), GLm(0xff6a1a), 0.12, 1.4, 0.4, g);
+          trunk(4.2, 0.42); mk(CY(0.1, 0.18, 2, 5), bark, 0.8, 3.4, 0, g, 0, 0, -0.9); mk(CY(0.08, 0.14, 1.6, 5), bark, -0.7, 3.8, 0.2, g, 0, 0, 0.8); mk(BX(0.08, 1.6, 0.05), GLm(0x8b5cf6), 0.12, 1.4, 0.4, g);
         } else if (kind === 'cactus') {
           const gm = TMt(0x3f9b5a); mk(CY(0.42, 0.48, 3.6, 8), gm, 0, 1.8, 0, g); mk(SP(0.42, 8, 6), gm, 0, 3.6, 0, g);
           mk(CY(0.22, 0.22, 1, 6), gm, 0.7, 1.8, 0, g, 0, 0, Math.PI / 2); mk(CY(0.22, 0.24, 1.3, 6), gm, 1.2, 2.4, 0, g); mk(SP(0.28, 6, 4), TMt(0xf472b6), 0, 4.0, 0, g);
@@ -4796,7 +4837,7 @@
       function makeSpire(col) {
         const g = new THREE.Group();
         for (let i = 0; i < 5; i++) { const h = i ? R(1.8, 3.4) : R(4.4, 6.4), a = i * 1.3; mk(CO(i ? 0.42 : 0.8, h, 6), TMt(col, col, { transparent: true, opacity: 0.92 }), i ? Math.cos(a) * 1.1 : 0, h / 2, i ? Math.sin(a) * 1.1 : 0, g, i ? Math.sin(a) * 0.3 : 0, 0, i ? -Math.cos(a) * 0.3 : 0); }
-        mk(new THREE.RingGeometry(0.5, 2.4, 20), GLm(col, 0.35), 0, 0.12, 0, g, -Math.PI / 2);
+        mk(new THREE.RingGeometry(0.5, 2.4, 20), GLm(col, 0.2), 0, 0.12, 0, g, -Math.PI / 2);
         return g;
       }
       function makeCliff(r, h, kind) {
@@ -4898,9 +4939,10 @@
           world.trees.push({ mesh: grp, x, z, hp: 3, maxHp: 3, fallen: false, respawnTimer: 0, shake: 0 });
         }
       }
-      function flowers(isl, n, cols) {
+      function flowers(isl, n0, cols) {
+        const n = Math.round(n0 * isl.radius / 28);
         const im = new THREE.InstancedMesh(SP(0.17, 6, 4), TMt(0xffffff), n), d = new THREE.Object3D(), c = new THREE.Color();
-        for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = R(3, isl.radius - 4); d.position.set(isl.x + Math.cos(a) * r, 0.42, isl.z + Math.sin(a) * r); d.scale.setScalar(R(0.8, 1.4)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.setHex(cols[i % cols.length])); }
+        for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = R(3, isl.radius - 4); d.position.set(isl.x + Math.cos(a) * r, 0.42, isl.z + Math.sin(a) * r); d.scale.setScalar(R(0.8, 1.4)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.setHex([0x7a1f2a, 0x5b3a7a, 0x2f4a3a, 0x8a7a4a][i % 4])); }
         im.frustumCulled = false; scene.add(im);
       }
       function buildBase(isl, kind) {
@@ -4911,10 +4953,11 @@
         wAnim.push((dt, t) => { foam.material.opacity = 0.3 + Math.sin(t * 1.6 + isl.x) * 0.12; });
         const sand = new THREE.Mesh(new THREE.RingGeometry(isl.radius - 2.6, isl.radius - 0.3, 48), new THREE.MeshStandardMaterial({ color: 0xe8d8a8, side: THREE.DoubleSide }));
         sand.rotation.x = -Math.PI / 2; sand.position.set(isl.x, 0.27, isl.z); sand.receiveShadow = true; scene.add(sand);
-        for (let c = 0; c < 7; c++) { const a = (c / 7) * 6.283 + isl.x, x = isl.x + Math.cos(a) * (isl.radius - 2.2), z = isl.z + Math.sin(a) * (isl.radius - 2.2), r = R(2.0, 3.0); place(makeCliff(r, R(3.5, 7), kind), x, z, r * 0.8, 0); }
+        const NC = Math.max(7, Math.round(isl.radius / 4.5)); for (let c = 0; c < NC; c++) { const a = (c / NC) * 6.283 + isl.x, x = isl.x + Math.cos(a) * (isl.radius - 2.2), z = isl.z + Math.sin(a) * (isl.radius - 2.2), r = R(2.0, 3.0); place(makeCliff(r, R(3.5, 7), kind), x, z, r * 0.8, 0); }
       }
 
       try {
+      [['sanctum', 'moss'], ['autumn', 'moss'], ['frost', 'snow']].forEach(([id, k]) => buildBase(world.islands.find(i => i.id === id), k));
       // 1) Pulau lama: ganti tanah, pohon, tebing, menara, gerbang
       const oldGround = {};
       world.islands.slice(0, 3).forEach((isl, i) => { oldGround[i] = isl; });
@@ -4928,7 +4971,7 @@
           if (gp.height === 9.5) rm0.push([o, 'tower']);
         }
         if (o.isMesh && o.geometry.type === 'DodecahedronGeometry' && o.geometry.parameters.radius >= 2.2 && o.geometry.parameters.radius <= 3.4) rm0.push([o, 'cliff']);
-        if (o.isGroup && o.children.length === 3 && o.children.every(c => c.geometry && c.geometry.type === 'BoxGeometry') && Math.abs(o.position.x + 66) < 0.1) rm0.push([o, 'arch']);
+        if (o.isGroup && o.children.length === 3 && o.children.every(c => c.geometry && c.geometry.type === 'BoxGeometry') && Math.abs(o.position.x - world.islands[1].x) < 0.1) rm0.push([o, 'arch']);
       });
       const kindOf = (x, z) => { const b = world.getIslandAt(x, z).island.id; return b === 'frost' ? 'snow' : b === 'autumn' ? 'moss' : 'moss'; };
       rm0.forEach(([o, t]) => {
@@ -4940,7 +4983,7 @@
       world.trees.forEach(t => {
         const b = world.getIslandAt(t.x, t.z).island.id;
         t.mesh.clear();
-        const nt = makeTree(b === 'frost' ? 'pine' : b === 'autumn' ? 'autumn' : 'forest'); nt.rotation.y = R(0, 6.28); nt.scale.setScalar(R(0.95, 1.3)); t.mesh.add(nt);
+        const nt = makeTree(b === 'frost' ? 'pine' : 'dead'); nt.rotation.y = R(0, 6.28); nt.scale.setScalar(R(0.95, 1.3)); t.mesh.add(nt);
       });
       // Sanctum: lingkaran menhir, bunga, lampu
       const S0 = world.islands[0];
@@ -4963,14 +5006,14 @@
       const wm = makeWindmill(); place(wm.g, H.x - 15, H.z - 9, 2.2, 0.6); wAnim.push((dt) => { wm.blades.rotation.z += dt * 0.8; });
       const lh = makeLighthouse(); place(lh.g, H.x + 16.5, H.z - 10, 1.9, 0); wAnim.push((dt) => { lh.bg.rotation.y += dt * 1.1; });
       chopTrees(H, 'blossom', 7, 17, 19.5); flowers(H, 110, [0xf472b6, 0xfde047, 0xffffff, 0x60a5fa]);
-      for (let i = 0; i < 8; i++) { const pl = mk(BX(3.2, 0.2, 0.7), TMt(0x8b5a2b), H.x, 0.1, H.z - 22.2 - i * 0.8); pl.receiveShadow = true; scene.add(pl); }
+      for (let i = 0; i < 8; i++) { const pl = mk(BX(3.2, 0.2, 0.7), TMt(0x8b5a2b), H.x, 0.1, H.z - H.radius - 0.2 - i * 0.8); pl.receiveShadow = true; scene.add(pl); }
 
       } catch (err) { console.error('World build error', err); window.dispatchEvent(new ErrorEvent('error', { message: 'World: ' + err.message })); }
       try {
       // 3) Ember Wastes
       const E = world.islands[4]; buildBase(E, 'obs');
-      const vc = makeVolcano(); vc.position.set(E.x + 14, 0, E.z + 33); scene.add(vc);
-      const vl = new THREE.PointLight(0xff6a2a, 3.2, 70); vl.position.set(E.x + 14, 26, E.z + 33); scene.add(vl);
+      const vc = makeVolcano(); vc.position.set(E.x + 22, 0, E.z + E.radius + 12); scene.add(vc);
+      const vl = new THREE.PointLight(0xff6a2a, 3.2, 70); vl.position.set(E.x + 22, 26, E.z + E.radius + 12); scene.add(vl);
       wAnim.push((dt, t) => { vl.intensity = 3 + Math.sin(t * 5) * 0.6; });
       for (let i = 0; i < 4; i++) { const a = i * 1.7 + 0.4, r = R(6, 14), pool = mk(new THREE.CircleGeometry(R(2, 3.4), 20), GLm(0xff5a1a, 0.9), E.x + Math.cos(a) * r, 0.31, E.z + Math.sin(a) * r, null, -Math.PI / 2); scene.add(pool); wAnim.push((dt, t) => { pool.material.opacity = 0.75 + Math.sin(t * 3 + i) * 0.18; }); occ.push({ x: pool.position.x, z: pool.position.z, r: 4 }); }
       scatter(E, 9, 5, 21, () => makeSpire(0xa855f7), 0.9); scatter(E, 7, 5, 21, () => makeRock('obs', R(0.9, 1.8)), 1.2); scatter(E, 5, 8, 20, () => makeTree('cactus'), 0.5);
@@ -4986,7 +5029,7 @@
       scatter(C, 6, 6, 20, () => makeRock('moss', R(0.8, 1.4)), 1.0); flowers(C, 100, [0x60a5fa, 0xc084fc, 0x5eead4]);
       const gate = mk(new THREE.TorusGeometry(3, 0.28, 8, 28), TMt(0x8b5cf6, 0x4c1d95), 0, 3.6, 0, null); const gv = mk(new THREE.CircleGeometry(2.8, 24), GLm(0x93c5fd, 0.35), 0, 3.6, 0.02, gate);
       place(gate, C.x + 4, C.z - 4, 0, 0.5); gate.position.y = 3.6; wAnim.push((dt, t) => { gv.material.opacity = 0.3 + Math.sin(t * 2) * 0.12; });
-      for (let i = 0; i < 4; i++) { const f = new THREE.Group(); mk(rockGeo(2.2, 1, 0.25), TMt(0x4b3f72), 0, 0, 0, f); mk(new THREE.SphereGeometry(1.9, 10, 5, 0, 6.28, 0, 1), TMt(0x34a874), 0, 0.5, 0, f); mk(CO(0.5, 2, 5), TMt(0x60a5fa, 0x60a5fa), 0, 2, 0, f); const a = i * 1.6 + 0.5, r = R(8, 17); f.position.set(C.x + Math.cos(a) * r, 11 + i * 2, C.z + Math.sin(a) * r); scene.add(f); const y0 = f.position.y; wAnim.push((dt, t) => { f.position.y = y0 + Math.sin(t * 0.8 + i) * 0.8; f.rotation.y += dt * 0.1; }); }
+      for (let i = 0; i < 4; i++) { const f = new THREE.Group(); mk(rockGeo(2.2, 1, 0.25), TMt(0x4b3f72), 0, 0, 0, f); mk(new THREE.SphereGeometry(1.9, 10, 5, 0, 6.28, 0, 1), TMt(0x34a874), 0, 0.5, 0, f); mk(CO(0.5, 2, 5), TMt(0x60a5fa, 0x60a5fa), 0, 2, 0, f); const a = i * 1.6 + 0.5, r = R(8, 17); f.position.set(C.x + Math.cos(a) * r, 11 + i * 2, C.z + Math.sin(a) * r); f.userData.anim = true; scene.add(f); const y0 = f.position.y; wAnim.push((dt, t) => { f.position.y = y0 + Math.sin(t * 0.8 + i) * 0.8; f.rotation.y += dt * 0.1; }); }
       const flies = [];
       const ffMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xc4f0ff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
       for (let i = 0; i < 46; i++) { const sp = new THREE.Sprite(ffMat); sp.scale.setScalar(0.55); const a = Math.random() * 6.28, r = R(2, 20); sp.position.set(C.x + Math.cos(a) * r, R(1, 5), C.z + Math.sin(a) * r); scene.add(sp); flies.push({ sp, ph: Math.random() * 6, a, r, y: sp.position.y }); }
@@ -4998,7 +5041,7 @@
         const t = performance.now() / 1000, isl = world.activeIsland, P = player.pos;
         dome.position.copy(camera.position);
         skyU.top.value.copy(scene.background); skyU.bot.value.copy(scene.fog.color); skyU.sunCol.value.lerp(tc.setHex(isl.sunColor), Math.min(1, 2 * dt));
-        skyU.star.value += ((isl.id === 'crystal' ? 1 : 0) - skyU.star.value) * Math.min(1, 2 * dt);
+        skyU.star.value += (0.85 - skyU.star.value) * Math.min(1, 2 * dt);
         cloudMat.color.copy(scene.fog.color).lerp(tc.setHex(0xffffff), 0.55);
         clouds.forEach(c => { c.position.x += dt * 1.2; if (c.position.x > 260) c.position.x = -260; });
         world.ocean.material.color.lerp(tc.setHex(isl.ocean || 0x1f9ac2), Math.min(1, 2 * dt));
@@ -5022,7 +5065,7 @@
         tower: ['Menara Petir', [160, 50], '🗼', 'Menembak penyerbu otomatis'],
         forge: ['Bengkel', [220, 80], '🔨', '+4% serangan per level']
       };
-      const FACTION = { sanctum: 'Pengembara Valen', autumn: 'Klan Daun Merah', frost: 'Legiun Es Putih', harbor: 'Serikat Pelaut', ember: 'Pasukan Bara', crystal: 'Ordo Bulan' };
+      const FACTION = { sky: 'Penjaga Langit', sanctum: 'Arwah Valen', autumn: 'Klan Gagak Merah', frost: 'Legiun Beku', harbor: 'Hantu Pelaut', ember: 'Pasukan Abu', crystal: 'Ordo Kehampaan' };
       const HPK = { normal: 2.2, elite: 2.4, boss: 2.0 };
       const ENX = { rival: [220, 22, 1.0, 45], wolf: [170, 24, 1.1, 70], goblin: [130, 18, 1.05, 50], oni: [300, 32, 1.3, 130], slime: [95, 12, 1.1, 35] };
 
@@ -5051,16 +5094,16 @@
 
       function addEnemy(tpl) {
         const mesh = EntityRigFactory.createEnemyRig(tpl.archetype, tpl.scale, false);
-        mesh.position.set(tpl.x, GROUND_Y, tpl.z); scene.add(mesh);
+        mesh.position.set(tpl.x, tpl.y || GROUND_Y, tpl.z); scene.add(mesh);
         const teleRadius = tpl.tier === 'boss' ? 4.2 : 2.5;
         const teleRing = new THREE.Mesh(new THREE.RingGeometry(0.4, teleRadius, 28), new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.45 }));
-        teleRing.rotation.x = -Math.PI / 2; teleRing.position.set(tpl.x, 0.29, tpl.z); teleRing.visible = false; scene.add(teleRing);
+        teleRing.rotation.x = -Math.PI / 2; teleRing.position.set(tpl.x, (tpl.y || 0) + 0.29, tpl.z); teleRing.visible = false; scene.add(teleRing);
         const orbGroup = new THREE.Group();
         const oc = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
         const oh = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.15, 28), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
         oh.rotation.x = -Math.PI / 2; oh.position.y = -0.85; orbGroup.add(oc, oh); orbGroup.visible = false; scene.add(orbGroup);
         const hp = Math.round(tpl.hp * (HPK[tpl.tier] || 2.2));
-        const e = Object.assign({}, tpl, { id: K.nid++, hp, maxHp: hp, homeX: tpl.homeX !== undefined ? tpl.homeX : tpl.x, homeZ: tpl.homeZ !== undefined ? tpl.homeZ : tpl.z, pos: new THREE.Vector3(tpl.x, GROUND_Y, tpl.z), vy: 0, teleRadius, aiState: 'patrol', stateTimer: 0, respawnTimer: 0, hitFlashTimer: 0, mesh, teleRing, orbGroup, np: createNameplateElement(tpl.name, tpl.tier) });
+        const e = Object.assign({}, tpl, { id: K.nid++, hp, maxHp: hp, homeX: tpl.homeX !== undefined ? tpl.homeX : tpl.x, homeZ: tpl.homeZ !== undefined ? tpl.homeZ : tpl.z, pos: new THREE.Vector3(tpl.x, tpl.y || GROUND_Y, tpl.z), baseY: tpl.y || 0, vy: 0, teleRadius, aiState: 'patrol', stateTimer: 0, respawnTimer: 0, hitFlashTimer: 0, mesh, teleRing, orbGroup, np: createNameplateElement(tpl.name, tpl.tier) });
         enemies.push(e);
         return e;
       }
@@ -5080,7 +5123,7 @@
       });
 
       // ---- Haven Isle (luas ≈ 5 pulau lain digabung) ----
-      const HV = mkIsl('haven', 'Haven Isle', 'Pulau Desa Anda • Bangun & Pimpin', '🏰', 'golden_sun', 150, 0, 54, [0x5aa0e0, 0xb5dcc8, 0.0045, 0xfff0c0, 1.0, 0x2aa0c0, ['#5aa84a', '#86c65a', '#c9b27a'], 'rgba(34,197,94,.5)']);
+      const HV = mkIsl('haven', 'Haven Isle', 'Pulau Desa Anda • Bangun & Pimpin', '🏰', 'golden_sun', 235, -15, 54, [0x35466e, 0x8a96a8, 0.0045, 0xffd9a0, 0.85, 0x1f5a6a, ['#4a6a3a', '#62824a', '#8a7a52'], 'rgba(34,197,94,.5)']);
       world.islands.push(HV);
       world.ocean.scale.set(2.1, 2.1, 1);
       function makeTownHall() {
@@ -5131,6 +5174,8 @@
         if (b.isEmpty()) return;
         const r = b.getSize(new THREE.Vector3()).length() / 2;
         if (r > 22) return;
+        if (r < 2.5) o.traverse(m => { m.castShadow = false; });
+        if (!o.userData.anim) { o.updateMatrix(); o.matrixAutoUpdate = false; }
         cullL.push({ o, c: b.getCenter(new THREE.Vector3()), r });
       }
       function setPlot(i, t, lv) {
@@ -5179,14 +5224,14 @@
       }
 
       // ---- Penaklukan pulau, bounty, kekalahan ----
-      const islandOf = e => world.getIslandAt(e.homeX, e.homeZ).island;
+      const islandOf = e => (e.sky ? SKYISL : world.getIslandAt(e.homeX, e.homeZ).island);
       function flagAt(isl) {
         const g = new THREE.Group();
         mk(CY(0.12, 0.16, 9, 6), TMt(0xd6d3d1), 0, 4.5, 0, g); mk(BX(3, 1.8, 0.06), TMt(0x2563eb), 1.5, 8, 0, g); mk(SP(0.4, 8, 6), GLm(0xfde68a), 0, 9.2, 0, g);
-        g.position.set(isl.x + 4, 0.25, isl.z + 4); scene.add(g); regCull(g);
+        g.position.set(isl.x + 4, (isl.y || 0) + 0.25, isl.z + 4); scene.add(g); regCull(g);
       }
       function markConquered(id, silent) {
-        const isl = world.islands.find(i => i.id === id);
+        const isl = id === 'sky' ? SKYISL : world.islands.find(i => i.id === id);
         if (!isl || K.conquered[id] || id === 'haven') return;
         K.conquered[id] = 1; flagAt(isl);
         enemies.forEach(e => { if (!e.raider && islandOf(e) === isl) { e.noRespawn = true; if (silent) { e.aiState = 'dead'; e.hp = 0; e.mesh.visible = false; e.teleRing.visible = false; e.orbGroup.visible = false; e.np.el.style.opacity = '0'; } } });
@@ -5203,7 +5248,7 @@
         spawnFloatingText(player.pos, `${FACTION[isl.id]} kalah! +${bounty} gold`, '#facc15', 20);
       }
       function onPlayerDefeated() {
-        const cur = world.getIslandAt(player.pos.x, player.pos.z).island;
+        const cur = platAt(player.pos.x, player.pos.z) ? SKYISL : world.getIslandAt(player.pos.x, player.pos.z).island;
         const away = cur.id !== 'sanctum' && cur.id !== 'haven' && !K.conquered[cur.id];
         player.hp = player.maxHp; player.vy = 0; player.grounded = true;
         if (away) {
@@ -5270,11 +5315,11 @@
       }
       function doCull() {
         const P = player.pos, D = 105;
-        for (let i = 0; i < cullL.length; i++) { const c = cullL[i], dx = c.c.x - P.x, dz = c.c.z - P.z, lim = D + c.r; c.o.visible = dx * dx + dz * dz < lim * lim; }
-        for (let i = 0; i < world.trees.length; i++) { const t = world.trees[i], dx = t.x - P.x, dz = t.z - P.z; t.mesh.visible = !t.fallen && dx * dx + dz * dz < 105 * 105; }
-        for (let i = 0; i < enemies.length; i++) { const e = enemies[i]; if (e.aiState === 'dead' || e.aiState === 'soul_orb') continue; const dx = e.pos.x - P.x, dz = e.pos.z - P.z; e.mesh.visible = dx * dx + dz * dz < 120 * 120; }
-        K.plots.forEach(p => { const dx = p.x - P.x, dz = p.z - P.z, nr = dx * dx + dz * dz < 105 * 105; p.ring.visible = nr && !p.type; p.gem.visible = nr && !p.type; if (p.mesh) p.mesh.visible = nr; });
-        K.npcs.forEach(n => { const dx = n.mesh.position.x - P.x, dz = n.mesh.position.z - P.z; n.mesh.visible = dx * dx + dz * dz < 105 * 105; });
+        for (let i = 0; i < cullL.length; i++) { const c = cullL[i], dx = c.c.x - P.x, dz = c.c.z - P.z, lim = (c.r < 2.5 ? 58 : c.r < 7 ? 85 : 135) + c.r; c.o.visible = dx * dx + dz * dz < lim * lim; }
+        for (let i = 0; i < world.trees.length; i++) { const t = world.trees[i], dx = t.x - P.x, dz = t.z - P.z; t.mesh.visible = !t.fallen && dx * dx + dz * dz < 72 * 72; }
+        for (let i = 0; i < enemies.length; i++) { const e = enemies[i]; if (e.aiState === 'dead' || e.aiState === 'soul_orb') continue; const dx = e.pos.x - P.x, dz = e.pos.z - P.z; e.mesh.visible = dx * dx + dz * dz < 95 * 95; }
+        K.plots.forEach(p => { const dx = p.x - P.x, dz = p.z - P.z, nr = dx * dx + dz * dz < 85 * 85; p.ring.visible = nr && !p.type; p.gem.visible = nr && !p.type; if (p.mesh) p.mesh.visible = nr; });
+        K.npcs.forEach(n => { const dx = n.mesh.position.x - P.x, dz = n.mesh.position.z - P.z; n.mesh.visible = dx * dx + dz * dz < 85 * 85; });
       }
 
       // ---- Tick utama kerajaan ----
@@ -5349,10 +5394,11 @@
       }
       function warHTML() {
         let h = '<div style="color:#94a3b8;margin-bottom:6px">Kalahkan SEMUA penghuni sebuah pulau (monster dan ksatria) untuk menaklukkannya: dapat bounty gold, +1 plot desa, dan +20 gold/menit.</div>';
-        world.islands.filter(i => i.id !== 'haven').forEach(isl => {
+        [...world.islands.filter(i => i.id !== 'haven'), SKYISL].forEach(isl => {
           const n = enemies.filter(e => !e.raider && islandOf(e) === isl && e.aiState !== 'dead' && e.aiState !== 'soul_orb').length;
           h += `<div style="padding:4px 0;border-bottom:1px solid #1e293b"><b>${isl.name}</b> <small style="color:#94a3b8">— ${FACTION[isl.id]}</small><br>${K.conquered[isl.id] ? '✅ Dikuasai' : `⚔ ${n} pasukan tersisa · bounty ${150 + Math.round(isl.radius * 8)} gold`}</div>`;
         });
+        h += '<div style="margin:8px 0"><button class="rb" data-a="sky">☁ Naik ke Pulau Langit (Aether Lift)</button><button class="rb" data-a="skyd">⬇ Turun ke Sanctum</button></div>';
         h += '<div style="margin-top:8px;color:#fca5a5"><b>Jika kalah:</b><br>• Gugur di pulau musuh: -15% gold, garnisun musuh pulih, Anda mundur ke Haven.<br>• Raid gagal ditahan: -30% gold dan satu bangunan rusak (turun level/hancur).<br>• Menang raid: bonus gold + item. Pulau yang ditaklukkan tidak lagi mengirim raid.</div>';
         return h;
       }
@@ -5365,6 +5411,449 @@
       }
       cullAll();
       doCull();
+
+      // =========================================================================
+      // SKY: terbang (loncat 2x), Pulau Langit, Aether Lift, pohon dikurangi, fog
+      // =========================================================================
+      const SX = 0, SZ = 40, SY = 88, SR = 46;
+      const SKYISL = { id: 'sky', name: 'Pulau Langit', x: SX, z: SZ, y: SY, radius: SR };
+      const PLATS = [
+        { x: SX, z: SZ, y: SY, r: SR },
+        { x: SX + 78, z: SZ + 18, y: SY + 10, r: 12 }, { x: SX - 74, z: SZ - 12, y: SY + 28, r: 10 }, { x: SX + 28, z: SZ - 88, y: SY + 44, r: 13 },
+        { x: SX - 48, z: SZ + 72, y: 52, r: 9 }, { x: SX + 92, z: SZ - 58, y: SY - 14, r: 11 }, { x: -34, z: -46, y: 34, r: 8 }
+      ];
+      const platAt = (x, z, m = 0) => { let b = null; for (const p of PLATS) { if (Math.hypot(x - p.x, z - p.z) < p.r + m && player.pos.y >= p.y - 1.2 && (!b || p.y > b.y)) b = p; } return b; };
+      const inSky = (x, z, r = SR) => Math.hypot(x - SX, z - SZ) < r;
+      const high = () => player.pos.y >= SY - 1.2;
+      const _wl = world.isWalkableLand.bind(world);
+      const PATHS = [];
+      function pushPath(pts, hw) { PATHS.push({ pts, hw, minx: Math.min(...pts.map(p => p[0])) - hw, maxx: Math.max(...pts.map(p => p[0])) + hw, minz: Math.min(...pts.map(p => p[1])) - hw, maxz: Math.max(...pts.map(p => p[1])) + hw }); }
+      function pathAt(x, z) {
+        let best = null;
+        for (const P of PATHS) {
+          if (x < P.minx || x > P.maxx || z < P.minz || z > P.maxz) continue;
+          for (let i = 0; i < P.pts.length - 1; i++) {
+            const a = P.pts[i], b = P.pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+            let t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+            if (Math.hypot(x - (a[0] + dx * t), z - (a[1] + dz * t)) <= P.hw) { const y = a[2] + (b[2] - a[2]) * t; if (player.pos.y >= y - 1.5 && (best === null || y > best)) best = y; }
+          }
+        }
+        return best;
+      }
+      world.isWalkableLand = (x, z) => {
+        if (pathAt(x, z) !== null) return true;
+        if (platAt(x, z, -1.2)) return true;
+        if (Math.abs(x) < 1.8 && z <= -47 && z >= -56) return true;
+        if (player.pos.y > 3 && player.grounded) return false;
+        return _wl(x, z);
+      };
+      world.getGroundHeight = (x, z) => { const p = platAt(x, z), py = pathAt(x, z); let h = p ? p.y + 0.25 : 0.25; if (py !== null && py > h) h = py; return h; };
+      const LIFT_UP = new THREE.Vector3(SX, SY + 0.25, SZ + 24), LIFT_DOWN = new THREE.Vector3(-11, 0.25, -9);
+      player.flying = false; player.flyUp = false; player.flyDn = false; player.lift = null; player.liftCd = 0;
+
+      // ---- Terbang ----
+      function makeWings() {
+        const g = new THREE.Group();
+        [-1, 1].forEach(sd => {
+          const w = new THREE.Group(); w.position.set(sd * 0.2, 1.55, -0.3); g.add(w);
+          for (let i = 0; i < 4; i++) { const f = mk(CO(0.09, 1.7 - i * 0.28, 4), GLm(0x7dd3fc, 0.75), sd * (0.5 + i * 0.38), 0.3 - i * 0.12, 0, w, 0, 0, sd * -(1.15 + i * 0.13)); f.castShadow = false; }
+          g.userData[sd < 0 ? 'L' : 'R'] = w;
+        });
+        return g;
+      }
+      function startFly() {
+        player.flying = true; player.grounded = false; player.vy = 0; player.jumpCount = 2; player.airComboCount = 0;
+        burst(new THREE.Vector3(player.pos.x, player.pos.y + 1, player.pos.z), 0x7dd3fc, 22, 8, 0.6, 0.6, 3);
+        spawnAetherRing(player.pos, 2.2, 0x7dd3fc, 0.05); screenFlash('#bae6fd', 0.2);
+        spawnFloatingText(player.pos, 'TERBANG! Tahan LONCAT naik · G turun', '#7dd3fc', 15);
+      }
+      function endFly(land) {
+        player.flying = false; player.flyUp = false;
+        if (land) { player.grounded = true; player.vy = 0; player.jumpCount = 0; player.landSquash = 0.16; player.airDashUsed = false; spawnAetherRing(player.pos, 2, 0x94a3b8, 0.05); }
+        else { player.grounded = false; player.jumpCount = 2; }
+      }
+      function flyStep(dt, time) {
+        if (player.lift) return;
+        if (player.isGroundSlamming) { endFly(false); return; }
+        const up = keys['Space'] || player.flyUp, dn = keys['KeyG'] || player.flyDn;
+        const vy = up ? 10 : dn ? -11 : Math.sin(time * 2.2) * 0.4;
+        player.vy = vy;
+        const x = player.pos.x, z = player.pos.z, y0 = player.pos.y;
+        let y = y0 + vy * dt;
+        const land = platAt(x, z) ? true : _wl(x, z);
+        const floorY = land ? world.getGroundHeight(x, z) : 3.2;
+        for (const p of PLATS) if (Math.hypot(x - p.x, z - p.z) < p.r + 0.5 && y0 < p.y - 1.2 && y >= p.y - 1.2) y = p.y - 1.4; // dasar pulau melayang menghalangi dari bawah
+        y = Math.min(150, y);
+        if (y <= floorY + 0.02) { y = floorY; player.pos.y = y; if (land && !up) { endFly(true); return; } }
+        player.pos.y = y;
+      }
+      const _pj = performJump;
+      performJump = function () {
+        if (player.inBoat || player.isGroundSlamming || player.lift) return;
+        if (player.flying) return;
+        if (!player.grounded && player.jumpCount === 1) { startFly(); return; }
+        _pj();
+      };
+      (function () {
+        const jb = document.getElementById('t-btn-jump');
+        const on = v => e => { player.flyUp = v; };
+        ['pointerdown'].forEach(n => jb.addEventListener(n, on(true)));
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => jb.addEventListener(n, on(false)));
+        const db = document.createElement('button');
+        db.type = 'button'; db.className = 't-btn'; db.id = 't-btn-down'; db.innerHTML = '⬇<br>TURUN';
+        db.style.cssText = 'left:248px;bottom:0;width:52px;height:52px;font-size:9px;border-color:#7dd3fc;display:none';
+        document.getElementById('t-extra').appendChild(db);
+        db.addEventListener('pointerdown', e => { e.preventDefault(); player.flyDn = true; });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => db.addEventListener(n, () => { player.flyDn = false; }));
+        setInterval(() => { db.style.display = player.flying ? '' : 'none'; }, 200);
+        document.getElementById('t-extra').style.width = '310px';
+      })();
+
+      // ---- Aether Lift ----
+      function startLift(to) {
+        if (player.inBoat || player.lift) return;
+        player.lift = { t: 0, fx: player.pos.x, fy: player.pos.y, fz: player.pos.z, to };
+        player.flying = true; player.grounded = false; player.vy = 0;
+        player.invulnTimer = Math.max(player.invulnTimer, 4);
+        screenFlash('#bae6fd', 0.5); pillar(player.pos, 0x7dd3fc, 70, 1.5, 1.2);
+        showComboBadge('AETHER LIFT', to.y > 10 ? 'Menuju Pulau Langit' : 'Kembali ke Sanctum', '');
+      }
+      function liftStep(dt) {
+        const L = player.lift;
+        L.t += dt / 3.4;
+        const t = Math.min(1, L.t), e = t * t * (3 - 2 * t);
+        player.pos.x = L.fx + (L.to.x - L.fx) * e; player.pos.z = L.fz + (L.to.z - L.fz) * e;
+        player.pos.y = L.fy + (L.to.y - L.fy) * e + Math.sin(Math.PI * e) * 6;
+        player.vy = 0; player.invulnTimer = Math.max(player.invulnTimer, 0.5);
+        if (t % 0.1 < dt) spark(new THREE.Vector3(player.pos.x, player.pos.y, player.pos.z), 0x7dd3fc, 1.6, 0.6, 0, -2, 0, 0);
+        if (t >= 1) {
+          player.pos.set(L.to.x, L.to.y, L.to.z); player.lift = null; player.liftCd = 4;
+          endFly(true); burst(new THREE.Vector3(L.to.x, L.to.y + 1, L.to.z), 0xbae6fd, 30, 10, 0.7, 0.8, 4); screenFlash('#e0f2fe', 0.4);
+          companions.forEach(c => c.pos.set(player.pos.x + 1.5, GROUND_Y, player.pos.z + 1.5));
+        }
+      }
+      const lifts = [];
+      function makeLift(x, y, z, to) {
+        const g = new THREE.Group();
+        mk(new THREE.RingGeometry(1.2, 2.3, 28), GLm(0x7dd3fc, 0.8), 0, 0.08, 0, g, -Math.PI / 2);
+        mk(CY(0.9, 1.5, 38, 14, 1, true), GLm(0x7dd3fc, 0.1), 0, 19, 0, g).castShadow = false;
+        mk(new THREE.OctahedronGeometry(0.6, 0), GLm(0xe0f2fe, 0.95), 0, 2.4, 0, g);
+        g.position.set(x, y, z); scene.add(g);
+        lifts.push({ x, y, z, to, g });
+        wAnim.push((dt, t) => { g.children[2].rotation.y += dt * 2; g.children[2].position.y = 2.4 + Math.sin(t * 2) * 0.3; });
+        return g;
+      }
+
+      // ---- Pulau Langit ----
+      const SKYG = new THREE.Group(); scene.add(SKYG);
+      try {
+        const top = new THREE.Mesh(CY(SR, SR - 3, 3, 44), new THREE.MeshStandardMaterial({ map: TextureFactory.createTerrainTexture('#2f4a3a', '#41604a', '#6a6a5a') }));
+        top.position.set(SX, SY - 1.25, SZ); top.receiveShadow = true; SKYG.add(top);
+        const ug = new THREE.ConeGeometry(SR - 3, 44, 22, 5), up = ug.attributes.position;
+        for (let i = 0; i < up.count; i++) { const x = up.getX(i), y = up.getY(i), z = up.getZ(i), k = 1 + Math.sin(x * 0.4 + y * 0.3) * Math.cos(z * 0.35) * 0.18; up.setXYZ(i, x * k, y, z * k); }
+        ug.computeVertexNormals();
+        const under = mk(ug, TMt(0x6b6578), SX, SY - 3 - 22, SZ, SKYG, Math.PI); under.castShadow = false;
+        for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, r = R(18, 38), sp = makeSpire([0x60a5fa, 0xc084fc, 0x34d399][i % 3]); sp.rotation.x = Math.PI; sp.position.set(SX + Math.cos(a) * r, SY - 4 - (SR - r) * 0.5, SZ + Math.sin(a) * r); sp.scale.setScalar(R(1, 1.6)); SKYG.add(sp); }
+        for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5, wf = mk(new THREE.PlaneGeometry(4, 36), GLm(0x93c5fd, 0.2), SX + Math.cos(a) * (SR - 1), SY - 18, SZ + Math.sin(a) * (SR - 1), SKYG, 0, -a + Math.PI / 2); wAnim.push((dt, t) => { wf.material.opacity = 0.16 + Math.sin(t * 3 + i) * 0.05; }); }
+        const spot = (rmin, rmax) => { const a = Math.random() * 6.283, r = R(rmin, rmax); return [SX + Math.cos(a) * r, SZ + Math.sin(a) * r]; };
+        const put = (o, rmin, rmax, sc = 1) => { const [x, z] = spot(rmin, rmax); o.position.set(x, SY + 0.25, z); o.rotation.y = R(0, 6.28); o.scale.setScalar(sc * R(0.85, 1.25)); SKYG.add(o); };
+        for (let i = 0; i < 14; i++) put(makeTree('dead'), 14, SR - 5);
+        for (let i = 0; i < 6; i++) put(makeTree('shroom'), 14, SR - 5);
+        for (let i = 0; i < 8; i++) put(makeSpire([0x60a5fa, 0xc084fc, 0x34d399, 0xfde047][i % 4]), 10, SR - 6);
+        for (let i = 0; i < 8; i++) put(makeRock('moss', R(0.9, 1.7)), 8, SR - 4);
+        const fm = makeFountain(); fm.position.set(SX, SY + 0.25, SZ); SKYG.add(fm);
+        for (let i = 0; i < 6; i++) { const a = i * 1.047; const c = mk(CY(0.8, 0.9, 7, 10), TMt(0xd8d2c4), SX + Math.cos(a) * 9, SY + 3.75, SZ + Math.sin(a) * 9, SKYG); mk(BX(2, 0.5, 2), TMt(0xc7c0b0), c.position.x, SY + 7.3, c.position.z, SKYG); mk(BX(0.12, 1.4, 0.04), GLm(0x7dd3fc), c.position.x + Math.cos(a) * 0.82, SY + 3.5, c.position.z + Math.sin(a) * 0.82, SKYG); }
+        const ar = makeArch(); ar.position.set(SX, SY + 0.25, SZ - 22); SKYG.add(ar);
+        const im = new THREE.InstancedMesh(SP(0.17, 6, 4), TMt(0xffffff), 140), d = new THREE.Object3D(), cc = new THREE.Color(), cols = [0x7a1f2a, 0x5b3a7a, 0x2f4a3a, 0x8a7a4a];
+        for (let i = 0; i < 140; i++) { const [x, z] = spot(4, SR - 3); d.position.set(x, SY + 0.45, z); d.scale.setScalar(R(0.8, 1.4)); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, cc.setHex(cols[i % 4])); }
+        im.frustumCulled = false; SKYG.add(im);
+        const skyCloudMat = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0.25, color: 0xb8c4d6, depthWrite: false, fog: false });
+        for (let i = 0; i < 8; i++) { const a = i * 0.785, sp = new THREE.Sprite(skyCloudMat); sp.scale.set(R(28, 46), R(9, 15), 1); sp.position.set(SX + Math.cos(a) * (SR + 24), SY - 22 + R(-4, 4), SZ + Math.sin(a) * (SR + 24)); SKYG.add(sp); }
+        // Kristal langit (hadiah gold)
+        const shards = [];
+        for (let i = 0; i < 6; i++) { const [x, z] = spot(12, SR - 7); const m = mk(new THREE.OctahedronGeometry(0.8, 0), GLm(0xfde047, 0.95), x, SY + 2.4, z, SKYG); m.castShadow = false; shards.push({ m, t: 0 }); }
+        wAnim.push((dt, t) => shards.forEach((sh, i) => {
+          sh.m.rotation.y += dt * 2; sh.m.position.y = SY + 2.4 + Math.sin(t * 2 + i) * 0.35;
+          if (sh.t > 0) { sh.t -= dt; sh.m.visible = sh.t <= 0; return; }
+          if (high() && Math.hypot(player.pos.x - sh.m.position.x, player.pos.z - sh.m.position.z) < 2.6) { sh.t = 90; sh.m.visible = false; player.gold += 60; spawnFloatingText(player.pos, '+60 gold (Kristal Langit)', '#fde047', 16); burst(sh.m.position, 0xfde047, 16, 8, 0.6, 0.6, 3); markDirty(); }
+        }));
+        makeLift(LIFT_UP.x + 0, SY + 0.25, SZ + 20, LIFT_DOWN); lifts[lifts.length - 1].g.parent !== SKYG && SKYG.add(lifts[lifts.length - 1].g);
+      } catch (err) { console.error('Sky island', err); window.dispatchEvent(new ErrorEvent('error', { message: 'Sky: ' + err.message })); }
+      try {
+        makeLift(-14, 0.25, -12, LIFT_UP);
+        makeLift(HV.x + 30, 0.25, HV.z - 6, LIFT_UP);
+      } catch (err) { console.error('Lifts', err); }
+      cullL.push({ o: SKYG, c: new THREE.Vector3(SX, SY, SZ), r: 60 });
+      lifts.forEach(l => { if (l.g.parent !== SKYG) { regCull(l.g); } });
+
+      // ---- Kehidupan Pulau Langit: penghuni, pulau-pulau kecil, peti harta, burung, kupu-kupu ----
+      const chests = [];
+      function makeChest() {
+        const g = new THREE.Group();
+        mk(BX(1.3, 0.8, 0.9), TMt(0x8b5a2b), 0, 0.4, 0, g);
+        mk(CY(0.45, 0.45, 1.3, 8), TMt(0x9a6a33), 0, 0.85, 0, g, 0, 0, Math.PI / 2);
+        mk(BX(1.36, 0.18, 0.96), TMt(0xfacc15, 0xb45309), 0, 0.55, 0, g); mk(BX(0.2, 0.3, 0.1), TMt(0xfacc15), 0, 0.62, 0.48, g);
+        g.userData.glow = mk(SP(0.26, 6, 5), GLm(0xfde047, 0.8), 0, 1.7, 0, g);
+        return g;
+      }
+      function addChest(x, y, z, isl) {
+        const g = makeChest(); g.position.set(x, y, z); g.rotation.y = R(0, 6.28); (isl === 'sky' ? scene : scene).add(g);
+        const c = { g, x, y, z, isl, opened: false, glow: g.userData.glow };
+        chests.push(c); if (isl !== 'sky') regCull(g); return c;
+      }
+      function resetChest(c) { c.opened = false; c.g.visible = true; c.glow.visible = true; if (c.isl !== 'sky' && !cullL.some(x => x.o === c.g)) regCull(c.g); }
+      function openChest(c) {
+        c.opened = true; c.glow.visible = false;
+        const p = new THREE.Vector3(c.x, c.y + 1, c.z); burst(p, 0xfde047, 22, 8, 0.7, 0.7, 4); pillar(new THREE.Vector3(c.x, 0, c.z), 0xfde047, 8, 0.6, 0.4);
+        const r = Math.random();
+        if (r < 0.7) { const g = Math.round(30 + Math.random() * 60 + player.level * 6); player.gold += g; spawnFloatingText(player.pos, `Peti: +${g} gold`, '#fde047', 17); }
+        else { giveItem(newItem(r < 0.95 ? 1 : 2)); }
+        c.g.visible = false; const ci = cullL.findIndex(x => x.o === c.g); if (ci >= 0) cullL.splice(ci, 1); markDirty();
+      }
+      try {
+        world.islands.forEach(isl => { for (let i = 0; i < (isl.id === 'haven' ? 3 : 2); i++) { let x, z, k = 0; do { const a = Math.random() * 6.283, r = R(6, isl.radius - 7); x = isl.x + Math.cos(a) * r; z = isl.z + Math.sin(a) * r; k++; } while (k < 20 && busy(x, z, 2)); addChest(x, 0.25, z, isl.id); } });
+        for (let i = 0; i < 3; i++) { const a = Math.random() * 6.283, r = R(12, SR - 8); addChest(SX + Math.cos(a) * r, SY + 0.25, SZ + Math.sin(a) * r, 'sky'); }
+        // penghuni Pulau Langit
+        const SK = [
+          ['golem', 'Aether Colossus', 'elite', 420, 36, 1.55, 200, 0, 20], ['rival', 'Komandan Penjaga Langit', 'elite', 480, 34, 1.22, 120, -18, 10],
+          ['rival', 'Ksatria Penjaga Langit', 'normal', 220, 22, 1.0, 45, 14, -16], ['rival', 'Ksatria Penjaga Langit', 'normal', 220, 22, 1.0, 45, 20, 12],
+          ['wolf', 'Cloud Stalker', 'normal', 170, 24, 1.1, 70, -10, -22], ['wolf', 'Cloud Stalker', 'normal', 170, 24, 1.1, 70, 8, 26],
+          ['slime', 'Cloud Slime', 'normal', 95, 12, 1.1, 35, -26, -8], ['slime', 'Cloud Slime', 'normal', 95, 12, 1.1, 35, 26, -4]
+        ];
+        SK.forEach(a => addEnemy({ archetype: a[0], name: a[1], tier: a[2], x: SX + a[7], z: SZ + a[8], y: SY + 0.25, sky: true, hp: a[3], atk: a[4], scale: a[5], xp: a[6], launchable: true }));
+        // pulau-pulau melayang kecil
+        const stex = TextureFactory.createTerrainTexture('#2f4a3a', '#41604a', '#6a6a5a');
+        PLATS.slice(1).forEach((p, i) => {
+          const g = new THREE.Group();
+          const top = mk(CY(p.r, p.r - 2, 2.4, 22), new THREE.MeshStandardMaterial({ map: stex }), p.x, p.y - 0.95, p.z, g); top.receiveShadow = true;
+          mk(CO(p.r - 2, p.r * 1.3, 14), TMt(0x6b6578), p.x, p.y - 2.2 - p.r * 0.65, p.z, g, Math.PI).castShadow = false;
+          for (let k = 0; k < 2; k++) { const t = makeTree(k ? 'shroom' : 'dead'); t.position.set(p.x + R(-p.r * 0.45, p.r * 0.45), p.y + 0.25, p.z + R(-p.r * 0.45, p.r * 0.45)); t.scale.setScalar(0.8); g.add(t); }
+          const sp = makeSpire([0x60a5fa, 0xc084fc, 0x34d399][i % 3]); sp.position.set(p.x + p.r * 0.3, p.y + 0.25, p.z - p.r * 0.3); g.add(sp);
+          const sh = mk(new THREE.OctahedronGeometry(0.9, 0), GLm(0xfde047, 0.95), p.x, p.y + 2.6, p.z, g); sh.castShadow = false;
+          let cd = 0;
+          wAnim.push((dt, t) => { sh.rotation.y += dt * 2; sh.position.y = p.y + 2.6 + Math.sin(t * 2 + i) * 0.35; if (cd > 0) { cd -= dt; sh.visible = cd <= 0; return; } if (platAt(player.pos.x, player.pos.z) === p && Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < 3) { cd = 120; sh.visible = false; player.gold += 100; spawnFloatingText(player.pos, '+100 gold (Kristal Langit)', '#fde047', 16); burst(sh.position, 0xfde047, 18, 8, 0.7, 0.7, 3); markDirty(); } });
+          scene.add(g); cullL.push({ o: g, c: new THREE.Vector3(p.x, p.y, p.z), r: p.r + 20 });
+          addChest(p.x + p.r * 0.2, p.y + 0.25, p.z + p.r * 0.35, 'sky');
+        });
+        // burung & kupu-kupu
+        const birds = [];
+        for (let i = 0; i < 10; i++) {
+          const b = new THREE.Group(), wm = TMt(0x1a1a24, 0, { side: THREE.DoubleSide });
+          const w1 = mk(new THREE.PlaneGeometry(0.9, 0.32), wm, -0.45, 0, 0, b), w2 = mk(new THREE.PlaneGeometry(0.9, 0.32), wm, 0.45, 0, 0, b);
+          w1.castShadow = w2.castShadow = false; mk(SP(0.14, 6, 4), TMt(0x94a3b8), 0, 0, 0.05, b).castShadow = false;
+          b.userData = { w1, w2, r: R(30, 56), a: R(0, 6.28), sp: R(0.25, 0.5), y: SY + R(8, 26) }; SKYG.add(b); birds.push(b);
+        }
+        wAnim.push((dt, t) => birds.forEach((b, i) => { const d = b.userData; d.a += d.sp * dt; b.position.set(SX + Math.cos(d.a) * d.r, d.y + Math.sin(t + i) * 1.2, SZ + Math.sin(d.a) * d.r); b.rotation.y = -d.a; d.w1.rotation.z = Math.sin(t * 9 + i) * 0.6; d.w2.rotation.z = -Math.sin(t * 9 + i) * 0.6; }));
+        const bm = [0x6bff9a, 0xb06bff].map(c => new THREE.SpriteMaterial({ map: glowTex, color: c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.8 }));
+        const bf = [];
+        for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(bm[i % 2]); sp.scale.setScalar(0.35); SKYG.add(sp); bf.push({ sp, a: R(0, 6.28), r: R(5, SR - 6), ph: R(0, 6) }); }
+        wAnim.push((dt, t) => bf.forEach(f => { f.a += dt * 0.05; f.sp.position.set(SX + Math.cos(f.a) * f.r + Math.sin(t * 1.3 + f.ph) * 1.5, SY + 1.4 + Math.sin(t * 2.2 + f.ph) * 0.8, SZ + Math.sin(f.a) * f.r + Math.cos(t * 1.1 + f.ph) * 1.5); }));
+      } catch (err) { console.error('Sky life', err); window.dispatchEvent(new ErrorEvent('error', { message: 'SkyLife: ' + err.message })); }
+
+      // ---- Pohon dikurangi + tumbuh lagi saat pulau dikunjungi lagi ----
+      const CAP = { sanctum: 9, autumn: 8, frost: 8, harbor: 6, ember: 5, crystal: 7, haven: 16 };
+      const grp = {};
+      world.trees.forEach(t => { t.isl = world.getIslandAt(t.x, t.z).island.id; (grp[t.isl] = grp[t.isl] || []).push(t); });
+      Object.keys(grp).forEach(id => {
+        const a = grp[id].sort(() => Math.random() - 0.5), keep = CAP[id] || 6;
+        a.slice(keep).forEach(t => { scene.remove(t.mesh); const k = world.trees.indexOf(t); if (k >= 0) world.trees.splice(k, 1); });
+      });
+      world.islands.forEach(i => { i.fogDensity *= 3.0; });
+      scene.fog.density = world.activeIsland.fogDensity;
+
+      const _opd = onPlayerDefeated;
+      onPlayerDefeated = function () { player.flying = false; player.lift = null; _opd(); };
+
+      function skyTick(dt, time) {
+        player.liftCd -= dt;
+        if (player.lift) liftStep(dt);
+        else if (player.liftCd <= 0 && !player.inBoat) {
+          for (const l of lifts) { if (Math.hypot(l.x - player.pos.x, l.z - player.pos.z) < 2.3 && Math.abs(l.y - player.pos.y) < 3.5) { startLift(l.to); break; } }
+        }
+        // sayap + pose terbang
+        const u = player.mesh.userData, bp = u.bodyPivot;
+        if (player.flying) {
+          if (!player._wings || player._wings.parent !== bp) { if (player._wings) player._wings.parent && player._wings.parent.remove(player._wings); player._wings = makeWings(); bp.add(player._wings); }
+          const f = Math.sin(time * 11) * 0.5;
+          player._wings.userData.L.rotation.y = f; player._wings.userData.R.rotation.y = -f;
+          const m = player.mesh, tgt = player.lift ? 0.2 : player.moving ? 1.2 : 0.12;
+          player._pitch = (player._pitch || 0) + (tgt - (player._pitch || 0)) * Math.min(1, 7 * dt);
+          m.rotation.order = 'YXZ'; m.rotation.x = player._pitch;
+          const th = player._pitch, hh = 1.05;
+          m.position.y += hh * (1 - Math.cos(th)); m.position.x -= Math.sin(player.facing) * hh * Math.sin(th); m.position.z -= Math.cos(player.facing) * hh * Math.sin(th);
+          bp.rotation.x = 0.04; u.leftLeg.rotation.x = 0.18; u.rightLeg.rotation.x = -0.12; u.cape.rotation.x = 0.5 + th * 0.5; u.leftArm.rotation.x = -2.5 * Math.min(1, th);
+          if (player.moving && (player._fa = (player._fa || 0) - dt) <= 0) { player._fa = 0.12; spark(new THREE.Vector3(player.pos.x, player.pos.y + 1, player.pos.z), 0x7dd3fc, 1.2, 0.5, 0, 0, 0, 0); }
+        } else {
+          if (player._wings) { if (player._wings.parent) player._wings.parent.remove(player._wings); player._wings = null; }
+          if (player.mesh.rotation.x !== 0) { player.mesh.rotation.x = 0; player.mesh.rotation.order = 'XYZ'; player._pitch = 0; }
+        }
+        // redam cahaya saat berada di ketinggian
+        const hiA = player.pos.y > 30;
+        world.islands.forEach(i => { if (!i._si) i._si = i.sunIntensity; i.sunIntensity = i._si * (hiA ? 0.62 : 1); });
+        if (composer && composer.passes[1]) composer.passes[1].strength += ((hiA ? 0.12 : 0.28) - composer.passes[1].strength) * Math.min(1, 3 * dt);
+        // peti harta & kehidupan
+        const onSkyNow = !!platAt(player.pos.x, player.pos.z);
+        if (onSkyNow !== !!K.onSky) { K.onSky = onSkyNow; if (onSkyNow) chests.forEach(c => { if (c.isl === 'sky') resetChest(c); }); }
+        for (const c of chests) {
+          c.glow.position.y = 1.7 + Math.sin(time * 3 + c.x) * 0.15;
+          if (c.opened) continue;
+          if (Math.hypot(c.x - player.pos.x, c.z - player.pos.z) < 2.3 && Math.abs(c.y - player.pos.y) < 3) openChest(c);
+        }
+        // pohon tumbuh lagi saat kembali ke pulau
+        const cur = world.activeIsland.id;
+        if (cur !== K.lastIsl) { K.lastIsl = cur; world.trees.forEach(t => { if (t.isl === cur && t.fallen) { t.fallen = false; t.hp = t.maxHp; t.mesh.rotation.z = 0; } }); chests.forEach(c => { if (c.isl === cur) resetChest(c); }); }
+      }
+
+      // =========================================================================
+      // MEGA MAP (2/2): jembatan, jalan menuju Pulau Langit, dekorasi & tema seram
+      // =========================================================================
+      try {
+        const byId = id => world.islands.find(i => i.id === id);
+        // Nama & suasana tiap pulau
+        const NM = { sanctum: ['Hollow Sanctum', 'Tanah Suci Terkutuk • Pemakaman Tua', '🕯️'], autumn: ['Bloodmoon Woods', 'Hutan Bulan Darah • Badai Hujan', '🩸'], frost: ['Wailing Frostspire', 'Tundra Meratap • Wilayah Boss', '❄️'] };
+        Object.keys(NM).forEach(id => { const i = byId(id); i.name = NM[id][0]; i.subtitle = NM[id][1]; i.weatherIcon = NM[id][2]; });
+
+        // ---- Jembatan antar pulau ----
+        const LINKS = [['sanctum', 'autumn'], ['sanctum', 'frost'], ['sanctum', 'harbor'], ['sanctum', 'ember'], ['harbor', 'ember'], ['harbor', 'crystal'], ['autumn', 'crystal']];
+        LINKS.forEach(([a, b]) => {
+          const A = byId(a), B = byId(b), d = Math.hypot(B.x - A.x, B.z - A.z), ux = (B.x - A.x) / d, uz = (B.z - A.z) / d;
+          const p0 = [A.x + ux * (A.radius - 3), A.z + uz * (A.radius - 3), 0.25], p1 = [B.x - ux * (B.radius - 3), B.z - uz * (B.radius - 3), 0.25];
+          pushPath([p0, p1], 3.6);
+          for (let t = 0; t <= 1.0001; t += 0.1) occ.push({ x: p0[0] + (p1[0] - p0[0]) * t, z: p0[1] + (p1[1] - p0[1]) * t, r: 6 });
+        });
+        // ---- Jalan menanjak panjang menuju Pulau Langit ----
+        const wp = [[148, 140], [190, 185], [235, 195], [280, 195], [325, 190], [370, 180], [415, 165], [460, 140], [505, 110], [550, 80], [595, 42]];
+        const raw = [];
+        for (let k = 0; k < wp.length - 1; k++) { const [a0, r0] = wp[k], [a1, r1] = wp[k + 1]; for (let i = 0; i < 6; i++) { const t = i / 6, a = (a0 + (a1 - a0) * t) * Math.PI / 180, r = r0 + (r1 - r0) * t; raw.push([SX + Math.cos(a) * r, SZ + Math.sin(a) * r]); } }
+        { const [a, r] = wp[wp.length - 1]; raw.push([SX + Math.cos(a * Math.PI / 180) * r, SZ + Math.sin(a * Math.PI / 180) * r]); }
+        const Ls = [0]; for (let i = 1; i < raw.length; i++) Ls.push(Ls[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+        const total = Ls[Ls.length - 1];
+        const ramp = raw.map((p, i) => [p[0], p[1], 0.25 + (SY + 0.25 - 0.25) * (Ls[i] / total)]);
+        pushPath(ramp, 3.8);
+        ramp.forEach(p => { if (p[2] < 9) occ.push({ x: p[0], z: p[1], r: 7 }); });
+        // Gerbang awal jalan
+        const gate0 = new THREE.Group();
+        [-4.4, 4.4].forEach(x => { mk(BX(1.2, 7, 1.2), TMt(0x2a2230), x, 3.5, 0, gate0); mk(CO(0.7, 1.6, 4), TMt(0x2a2230), x, 7.8, 0, gate0); mk(SP(0.3, 6, 5), GLm(0x6bff9a), x, 8.9, 0, gate0); });
+        mk(BX(10, 0.8, 1.1), TMt(0x2a2230), 0, 7.0, 0, gate0); mk(new THREE.PlaneGeometry(7, 4), GLm(0x6bff9a, 0.1), 0, 4.2, 0, gate0);
+        gate0.position.set(ramp[1][0], 0.25, ramp[1][1]); gate0.rotation.y = Math.atan2(ramp[2][0] - ramp[0][0], ramp[2][1] - ramp[0][1]); scene.add(gate0); regCull(gate0);
+
+        // ---- Dek jembatan & jalan (instanced, murah) ----
+        const segs = [];
+        PATHS.forEach(Pp => { for (let i = 0; i < Pp.pts.length - 1; i++) { const a = Pp.pts[i], b = Pp.pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], dy = b[2] - a[2], L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / 4)); for (let k = 0; k < n; k++) { const tm = (k + 0.5) / n; segs.push({ x: a[0] + dx * tm, z: a[1] + dz * tm, y: a[2] + dy * tm, yaw: Math.atan2(dx, dz), pitch: Math.atan2(dy, L), len: L / n, hw: Pp.hw }); } } });
+        const mkInst = (geo, mat, items) => {
+          const im = new THREE.InstancedMesh(geo, mat, items.length), d = new THREE.Object3D(); d.rotation.order = 'YXZ';
+          items.forEach((it, i) => { d.position.set(it.x, it.y, it.z); d.rotation.set(it.rx || 0, it.ry || 0, 0); d.scale.set(it.sx, it.sy, it.sz); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, tc.setHex(it.c)); });
+          im.frustumCulled = false; scene.add(im); return im;
+        };
+        const deck = [], rails = [], posts = [], lamps = [], pill = [];
+        segs.forEach((g, i) => {
+          const cx = Math.cos(g.yaw), cz = -Math.sin(g.yaw);
+          deck.push({ x: g.x, y: g.y - 0.25, z: g.z, ry: g.yaw, rx: -g.pitch, sx: g.hw * 2, sy: 0.5, sz: g.len + 0.15, c: i % 2 ? 0x3a2a24 : 0x2e2320 });
+          [-1, 1].forEach(sd => {
+            const off = sd * (g.hw - 0.2);
+            rails.push({ x: g.x + cx * off, y: g.y + 0.95, z: g.z + cz * off, ry: g.yaw, rx: -g.pitch, sx: 0.16, sy: 0.16, sz: g.len + 0.1, c: 0x1a1420 });
+            if (i % 2 === 0) posts.push({ x: g.x + cx * off, y: g.y + 0.45, z: g.z + cz * off, sx: 0.24, sy: 1.0, sz: 0.24, c: 0x1a1420 });
+            if (i % 4 === 0) lamps.push({ x: g.x + cx * off, y: g.y + 1.7, z: g.z + cz * off, sx: 0.5, sy: 0.5, sz: 0.5, c: (i / 4 + (sd > 0 ? 1 : 0)) % 2 ? 0x6bff9a : 0xb06bff });
+          });
+          const pe = g.y < 1.5 ? 3 : 5;
+          if (i % pe === 0 && !(g.y > 1.5 && g.y < 3)) pill.push({ x: g.x, y: (g.y - 0.6 + -3) / 2, z: g.z, sx: 1.0, sy: g.y - 0.6 + 3, sz: 1.0, c: 0x2a2230 });
+        });
+        const CYU = new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
+        mkInst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff }), deck).receiveShadow = true;
+        mkInst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff }), rails);
+        mkInst(CYU, new THREE.MeshStandardMaterial({ color: 0xffffff }), posts);
+        mkInst(new THREE.SphereGeometry(0.5, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffffff }), lamps);
+        mkInst(CYU, new THREE.MeshStandardMaterial({ color: 0xffffff }), pill);
+
+        // ---- Dermaga & perahu di pantai utara Sanctum ----
+        { const dk = mk(BX(3.4, 0.45, 9), TMt(0x2e2320), 0, 0.15, -52, null); scene.add(dk); boat.pos.set(0, -0.1, -56.8); boat.angle = Math.PI; boat.mesh.position.copy(boat.pos); boat.mesh.rotation.y = boat.angle; }
+
+        // ---- Builder dekorasi seram ----
+        const grey = () => TMt([0x6b6f7a, 0x5d616c, 0x777b86][Math.floor(Math.random() * 3)]);
+        function makeTomb() {
+          const g = new THREE.Group(), m = grey(), t = Math.random();
+          mk(BX(0.9, 1.3, 0.22), m, 0, 0.65, 0, g);
+          if (t < 0.5) mk(CY(0.45, 0.45, 0.22, 10), m, 0, 1.3, 0, g, Math.PI / 2); else { mk(BX(0.22, 0.9, 0.2), m, 0, 1.75, 0, g); mk(BX(0.7, 0.2, 0.2), m, 0, 1.95, 0, g); }
+          if (Math.random() < 0.4) mk(BX(0.34, 0.5, 0.03), GLm(0x6bff9a, 0.6), 0, 0.8, 0.13, g);
+          g.rotation.z = (Math.random() - 0.5) * 0.25; return g;
+        }
+        function makeGibbet() {
+          const g = new THREE.Group(), w = TMt(0x2a2018);
+          mk(CY(0.12, 0.16, 6), w, 0, 3, 0, g); mk(BX(2.6, 0.22, 0.22), w, 1.1, 5.8, 0, g); mk(CY(0.03, 0.03, 1.4, 4), TMt(0x111111), 2.1, 5.0, 0, g);
+          mk(new THREE.CylinderGeometry(0.4, 0.3, 1.1, 6, 1, true), TMt(0x333333, 0, { wireframe: true }), 2.1, 4.1, 0, g); mk(SP(0.22, 6, 5), TMt(0xe8e2d0), 2.1, 4.0, 0, g);
+          return g;
+        }
+        function makeCrypt() {
+          const g = new THREE.Group(), st = TMt(0x3d3f4a);
+          mk(BX(6, 4, 5), st, 0, 2, 0, g); mk(CY(0, 4.6, 2.4, 4), TMt(0x2b2d36), 0, 5.2, 0, g, 0, Math.PI / 4);
+          mk(BX(1.6, 2.6, 0.1), GLm(0x6bff9a, 0.5), 0, 1.4, 2.55, g); [-2.4, 2.4].forEach(x => mk(CY(0.35, 0.4, 4, 8), st, x, 2, 2.8, g)); mk(BX(4, 0.4, 1.2), st, 0, 0.2, 3.2, g);
+          return g;
+        }
+        function makeBrazier() {
+          const g = new THREE.Group();
+          mk(CY(0.12, 0.2, 1.6, 6), TMt(0x2a2230), 0, 0.8, 0, g); mk(CY(0.5, 0.3, 0.4, 8), TMt(0x2a2230), 0, 1.7, 0, g);
+          const f = mk(CO(0.4, 1.0, 6), GLm(0xb06bff, 0.85), 0, 2.4, 0, g); f.castShadow = false;
+          wAnim.push((dt, t) => { f.scale.y = 1 + Math.sin(t * 9 + g.position.x) * 0.2; });
+          return g;
+        }
+        function makeRibs() {
+          const g = new THREE.Group(), b = TMt(0xe8e2d0);
+          mk(CY(0.12, 0.12, 6, 6), b, 0, 0.35, 0, g, Math.PI / 2);
+          for (let i = 0; i < 6; i++) mk(new THREE.TorusGeometry(1.4, 0.09, 5, 10, Math.PI), b, 0, 0.35, -2.4 + i * 0.95, g, 0, 0, 0).rotation.y = Math.PI / 2;
+          mk(SP(0.5, 7, 5), b, 3.4, 0.5, 0, g); return g;
+        }
+        function makeRuin() {
+          const g = new THREE.Group(), st = TMt(0x4a4c58);
+          mk(BX(5, 3, 0.6), st, 0, 1.5, 0, g); mk(BX(2, 1.6, 0.6), st, -1.5, 3.7, 0, g); mk(BX(1.2, 0.8, 0.6), st, 1.8, 3.4, 0, g); mk(BX(0.12, 1.2, 0.04), GLm(0x6bff9a, 0.5), 0, 1.5, 0.32, g);
+          return g;
+        }
+        function makeRune() {
+          const g = new THREE.Group();
+          mk(new THREE.RingGeometry(3.4, 3.8, 32), GLm(0x8b5cf6, 0.55), 0, 0.3, 0, g, -Math.PI / 2); mk(new THREE.RingGeometry(1.6, 1.9, 6), GLm(0x6bff9a, 0.5), 0, 0.31, 0, g, -Math.PI / 2);
+          for (let i = 0; i < 6; i++) { const a = i * 1.047; mk(CO(0.25, 1.4, 4), GLm(0xb06bff, 0.7), Math.cos(a) * 3.6, 0.9, Math.sin(a) * 3.6, g); }
+          return g;
+        }
+        const wispMat = [0x6bff9a, 0xb06bff].map(c => new THREE.SpriteMaterial({ map: glowTex, color: c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.7 }));
+        function dress(isl, rockKind) {
+          const n = Math.round(isl.radius * 0.9);
+          for (let i = 0; i < n; i++) {
+            let x, z, k = 0;
+            do { const a = Math.random() * 6.283, r = R(0.25, 0.92) * isl.radius; x = isl.x + Math.cos(a) * r; z = isl.z + Math.sin(a) * r; k++; } while (k < 12 && busy(x, z, 2.5));
+            if (k >= 12) continue;
+            const q = Math.random(); let o, ob = 0;
+            if (q < 0.4) o = makeTomb(); else if (q < 0.58) { o = makeTree('dead'); ob = 0.5; } else if (q < 0.73) { o = makeRock(rockKind, R(0.9, 1.9)); ob = 1.1; }
+            else if (q < 0.83) o = makeBrazier(); else if (q < 0.89) o = makeRibs(); else if (q < 0.94) { o = makeGibbet(); ob = 0.4; } else if (q < 0.97) { o = makeCrypt(); ob = 3.4; } else o = makeRuin();
+            place(o, x, z, ob, R(0, 6.28), 1); regCull(o);
+          }
+          const ru = makeRune(); let rx0 = isl.x + R(-0.3, 0.3) * isl.radius, rz0 = isl.z + R(-0.3, 0.3) * isl.radius; place(ru, rx0, rz0, 0, 0, 1); regCull(ru);
+          const wg = new THREE.Group(), ws = [];
+          for (let i = 0; i < 14; i++) { const sp = new THREE.Sprite(wispMat[i % 2]); sp.scale.setScalar(R(0.7, 1.3)); const a = Math.random() * 6.283, r = R(0.2, 0.9) * isl.radius; sp.position.set(isl.x + Math.cos(a) * r, R(1.5, 5), isl.z + Math.sin(a) * r); wg.add(sp); ws.push({ sp, ph: R(0, 6), y: sp.position.y }); }
+          scene.add(wg); cullL.push({ o: wg, c: new THREE.Vector3(isl.x, 3, isl.z), r: 30 });
+          wAnim.push((dt, t) => ws.forEach(w => { w.sp.position.y = w.y + Math.sin(t * 1.2 + w.ph) * 0.8; w.sp.position.x += Math.sin(t * 0.7 + w.ph) * dt * 0.8; }));
+        }
+        const RK = { sanctum: 'moss', autumn: 'moss', frost: 'snow', harbor: 'moss', ember: 'obs', crystal: 'obs' };
+        Object.keys(RK).forEach(id => dress(byId(id), RK[id]));
+        chopTrees(byId('sanctum'), 'dead', 8, 18, 50); chopTrees(byId('autumn'), 'dead', 8, 14, 42); chopTrees(byId('frost'), 'pine', 8, 14, 46);
+        chopTrees(byId('harbor'), 'dead', 6, 24, 40); chopTrees(byId('ember'), 'dead', 4, 14, 44); chopTrees(byId('crystal'), 'shroom', 6, 14, 40);
+
+        // ---- Penghuni tambahan (pulau lebih luas) ----
+        const ENX2 = Object.assign({ golem: [380, 34, 1.5, 120] }, ENX);
+        const EXTRA = { sanctum: ['slime', 'goblin', 'wolf', 'goblin'], autumn: ['goblin', 'wolf', 'rival', 'wolf'], frost: ['wolf', 'golem', 'rival', 'wolf'], harbor: ['slime', 'goblin', 'rival', 'slime'], ember: ['oni', 'wolf', 'rival', 'oni'], crystal: ['slime', 'goblin', 'wolf', 'slime'] };
+        const NAMEX = { slime: 'Lendir Busuk', goblin: 'Goblin Kuburan', wolf: 'Serigala Hantu', golem: 'Golem Nisan', rival: 'Ksatria Arwah', oni: 'Oni Abu' };
+        Object.keys(EXTRA).forEach(id => {
+          const isl = byId(id);
+          EXTRA[id].forEach(arch => {
+            const a = Math.random() * 6.283, r = R(0.45, 0.85) * isl.radius, st = ENX2[arch];
+            addEnemy({ archetype: arch, name: NAMEX[arch], tier: arch === 'golem' ? 'elite' : 'normal', x: isl.x + Math.cos(a) * r, z: isl.z + Math.sin(a) * r, hp: st[0], atk: st[1], scale: st[2], xp: st[3], launchable: true });
+          });
+        });
+
+        // ---- Tema seram: gelapkan & pudarkan warna semua objek dunia ----
+        { const seen = new Set(), skip = new Set([dome, world.ocean, player.mesh, boat.mesh, ...clouds]);
+          enemies.forEach(e => { skip.add(e.mesh); skip.add(e.teleRing); skip.add(e.orbGroup); });
+          scene.children.forEach(o => { if (skip.has(o) || o.isLight || o.isSprite || o.isPoints) return; o.traverse(m => { if (!m.isMesh) return; const mt = m.material; if (!mt || seen.has(mt) || !mt.isMeshToonMaterial || mt.transparent || mt.map || mt === OUTM) return; seen.add(mt); const h = {}; mt.color.getHSL(h); mt.color.setHSL(h.h, h.s * 0.55, h.l * 0.72); }); });
+        }
+      } catch (err) { console.error('Mega map', err); window.dispatchEvent(new ErrorEvent('error', { message: 'Mega: ' + err.message })); }
 
       // ---- Save lokal (localStorage, tanpa backend) ----
       const SAVE_KEY = 'aetherBlade.save.v1';
