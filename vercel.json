@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/aether-blade-chronicles-3d.html" }
+  ]
+}
